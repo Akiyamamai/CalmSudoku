@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f3ec">
   <script>
+    // Which version this is, decided before the page is drawn (read by js/platform.js): the Steam window
+    // sets window.calmSteam; on this computer only, ?platform=steam previews the Steam look for this tab.
+    try {
+      var platform = window.calmSteam ? 'steam' : 'web';
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        var asked = new URLSearchParams(location.search).get('platform');
+        if (asked === 'steam' || asked === 'web') sessionStorage.setItem('calm-sudoku-platform', asked);
+        platform = sessionStorage.getItem('calm-sudoku-platform') || platform;
+      }
+      document.documentElement.dataset.platform = platform;
+    } catch (e) {
+      document.documentElement.dataset.platform = 'web';
+    }
     // Apply the saved theme before the page is drawn, so dark mode never flashes light first.
     try {
       var saved = JSON.parse(localStorage.getItem('calm-sudoku/v1/settings') || '{}');
@@ -94,13 +107,13 @@
       </nav>
 
       <!-- "Add to Home Screen": only where the game can be installed, never inside the installed app -->
-      <button class="install-button" id="home-install" type="button" hidden>
+      <button class="install-button web-only" id="home-install" type="button" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6M9 11h6"/></svg>
         Add to Home Screen
       </button>
 
       <!-- The gentle backup note: below the links, above the Support box -->
-      <section class="home-section backup-reminder" id="backup-reminder" aria-labelledby="backup-reminder-title" hidden>
+      <section class="home-section backup-reminder web-only" id="backup-reminder" aria-labelledby="backup-reminder-title" hidden>
         <p class="backup-reminder-title" id="backup-reminder-title">💾 Your progress lives only on this device</p>
         <p class="backup-reminder-text" id="backup-reminder-text">There's no account, so save a backup now and then to keep your stats and achievements safe.</p>
         <div class="backup-reminder-buttons" id="backup-reminder-buttons">
@@ -386,14 +399,14 @@
             </span>
             <svg class="setting-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
-          <button class="setting-row setting-link" id="settings-install" type="button" hidden>
+          <button class="setting-row setting-link web-only" id="settings-install" type="button" hidden>
             <span class="setting-text">
               <span class="setting-name">Add to Home Screen</span>
               <span class="setting-help">Open Aki's Calm Sudoku like an app, full screen, even offline.</span>
             </span>
             <svg class="setting-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
-          <a class="setting-row setting-link" id="settings-support-link" href="https://ko-fi.com/s/da8f4eb407" target="_blank" rel="noopener"
+          <a class="setting-row setting-link web-only" id="settings-support-link" href="https://ko-fi.com/s/da8f4eb407" target="_blank" rel="noopener"
              aria-label="Support Aki's Calm Sudoku: get the Supporter pack on Ko-fi, $5 (opens in a new tab)">
             <span class="setting-text">
               <span class="setting-name">Support Aki's Calm Sudoku</span>
@@ -418,7 +431,8 @@
         <h2 class="section-title" id="supporter-thanks-title">Thank you for supporting Aki's Calm Sudoku <span class="heart" aria-hidden="true">♥</span></h2>
         <p>Lavender, Night Ink, Sakura and Autumn are unlocked on this device.</p>
         <button class="primary-button supporter-action" id="supporter-choose" type="button">Choose a color</button>
-        <p class="supporter-small">Playing on another phone or browser too? Enter the same code there, or restore a backup.</p>
+        <p class="supporter-small web-only">Playing on another phone or browser too? Enter the same code there, or restore a backup.</p>
+        <p class="supporter-small steam-only">Playing on another computer? The pack comes with your Steam account, so it's unlocked there too.</p>
       </section>
 
       <section class="stats-card keep-card" id="supporter-offer" aria-labelledby="supporter-what">
@@ -434,12 +448,14 @@
           <li>A <strong>Supporter badge</strong> on Home, in Settings, in your challenge links and in Achievements.</li>
           <li>Your support keeps Aki's Calm Sudoku <strong>ad-free</strong> and helps the developer make more calm games.</li>
         </ul>
-        <a class="primary-button supporter-action" id="supporter-buy" href="https://ko-fi.com/s/da8f4eb407" target="_blank" rel="noopener"
+        <a class="primary-button supporter-action web-only" id="supporter-buy" href="https://ko-fi.com/s/da8f4eb407" target="_blank" rel="noopener"
            aria-label="Get the Supporter pack on Ko-fi for $5 (opens in a new tab)">Get it on Ko-fi · $5</a>
-        <p class="supporter-small">A one-time purchase in the Ko-fi Shop. After paying, you get an unlock code to enter below. (A tip on the Ko-fi page doesn't include the code.)</p>
+        <p class="supporter-small web-only">A one-time purchase in the Ko-fi Shop. After paying, you get an unlock code to enter below. (A tip on the Ko-fi page doesn't include the code.)</p>
+        <button class="primary-button supporter-action steam-only" id="supporter-steam-buy" type="button">Get it on Steam</button>
+        <p class="supporter-small steam-only" id="supporter-steam-note">A one-time purchase on Steam (DLC). It unlocks by itself, no code needed.</p>
       </section>
 
-      <section class="stats-card keep-card" id="supporter-code-card" aria-labelledby="supporter-have">
+      <section class="stats-card keep-card web-only" id="supporter-code-card" aria-labelledby="supporter-have">
         <h2 class="section-title" id="supporter-have">Have a code?</h2>
         <form class="supporter-form" id="supporter-form">
           <input class="nickname-input supporter-input" id="supporter-code" type="text" inputmode="text" autocomplete="off"
@@ -459,13 +475,20 @@
         <h1 class="sub-title">Keep your progress safe</h1>
       </header>
 
-      <section class="stats-card keep-card" aria-labelledby="keep-why">
+      <section class="stats-card keep-card steam-only" aria-labelledby="keep-steam">
+        <h2 class="section-title" id="keep-steam">Saved with Steam</h2>
+        <p>Your stats, streaks, achievements and saved games are kept <strong>on this computer</strong>, and <strong>Steam Cloud</strong> keeps a copy with your Steam account. Play on another computer with the same Steam account and your progress is there too.</p>
+        <p>The only thing the game sends anywhere else is for the weekly count: when you finish a puzzle, it sends <strong>just "+1 solved" and the hour</strong>, with no name and no device ID. You can turn this off in <strong>Settings → Sharing</strong>.</p>
+        <p>A backup below is an extra copy, in case Steam Cloud is switched off.</p>
+      </section>
+
+      <section class="stats-card keep-card web-only" aria-labelledby="keep-why">
         <h2 class="section-title" id="keep-why">No account, no cloud</h2>
         <p>Aki's Calm Sudoku has no accounts. Your stats, streaks, achievements and saved games are kept <strong>only in this browser, on this device</strong>. Nobody else can see them, and nobody (not even the developer) can bring them back if they're lost.</p>
         <p>The only thing the game sends anywhere is for the weekly count: when you finish a puzzle, it sends <strong>just "+1 solved" and the hour</strong>, with no name and no device ID. You can turn this off in <strong>Settings → Sharing</strong>.</p>
       </section>
 
-      <section class="stats-card keep-card" aria-labelledby="keep-risks">
+      <section class="stats-card keep-card web-only" aria-labelledby="keep-risks">
         <h2 class="section-title" id="keep-risks">What can erase it</h2>
         <ul>
           <li>Clearing your browser's history, cookies or site data.</li>
@@ -611,7 +634,7 @@
       </main>
     </div>
 
-    <footer class="support-bar">
+    <footer class="support-bar web-only">
       <!-- Supporters: a thank-you above the Support box (which then goes to the Ko-fi tip page, for anyone who wants to give more) -->
       <p class="tip-thanks" id="tip-thanks" hidden><span class="heart" aria-hidden="true">♥</span> Thank you for supporting Aki's Calm Sudoku</p>
       <!-- No ads: just the Ko-fi link, and a line on what support is for. -->
