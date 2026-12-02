@@ -616,6 +616,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
               <span>Undo</span>
             </button>
+            <button class="tool" id="restart-button" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg>
+              <span>Restart</span>
+            </button>
             <button class="tool" id="erase-button" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="m12 9 5 6M17 9l-5 6"/></svg>
               <span>Erase</span>
@@ -656,6 +660,16 @@
       <p class="support-note" id="support-note">Four extra colors and the Supporter badge. It keeps Aki's Calm Sudoku ad&#8209;free.</p>
     </footer>
   </div>
+
+  <!-- Restart: asked before the player's numbers and notes are cleared -->
+  <dialog class="nickname-dialog" id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-note">
+    <h2 class="nickname-title" id="restart-title">Start this puzzle again?</h2>
+    <p class="nickname-note" id="restart-note">Your numbers and notes will be cleared, and the timer goes back to 0.</p>
+    <div class="nickname-buttons">
+      <button class="text-button" id="restart-cancel" type="button">Cancel</button>
+      <button class="primary-button" id="restart-confirm" type="button">Restart</button>
+    </div>
+  </dialog>
 
   <!-- Restoring a backup: asked before this device's progress is replaced -->
   <dialog class="nickname-dialog" id="restore-dialog" aria-labelledby="restore-title" aria-describedby="restore-note">
