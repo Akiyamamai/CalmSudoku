@@ -31,7 +31,52 @@
     } catch (e) {
       document.documentElement.dataset.theme = 'light';
     }
+    // The loading screen's background, accent and text color [light, dark], here because it shows before
+    // css/style.css has arrived. Same values as --bg, --accent and --accent-deep there.
+    (function () {
+      var root = document.documentElement;
+      var palettes = {
+        honey: ['#f7f3ec #dcb560 #86621a', '#1f2221 #b8963f #e6c77e'],
+        sage: ['#f1f4ee #8fb48a #46703f', '#1c211e #6f9a6a #a9d0a2'],
+        ocean: ['#edf3f6 #6fa6c4 #2a6283', '#1a2025 #4f87a6 #9ccbe6'],
+        lavender: ['#f4f1f7 #b39ad6 #674c91', '#201e24 #8d74b3 #cdb8ec'],
+        ink: ['#eef0f4 #7b88b3 #2f3b66', '#141925 #c4a456 #e6cb88'],
+        sakura: ['#f8f1f2 #e7a3b5 #9c4561', '#231e20 #b56f84 #f0b4c6'],
+        autumn: ['#f7f0ea #d98b5f #9a3f1f', '#221d1a #b9673d #f0a77c'],
+      };
+      var dark = root.dataset.theme === 'dark'
+        || (root.dataset.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var colors = (palettes[root.dataset.color] || palettes.honey)[dark ? 1 : 0].split(' ');
+      ['--loading-bg', '--loading-accent', '--loading-ink'].forEach(function (name, i) { root.style.setProperty(name, colors[i]); });
+    })();
   </script>
+  <style>
+    /* Loading screen: kept in the page itself so it shows at once, before the stylesheet, font and game arrive. */
+    .loading {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      padding: 24px; text-align: center;
+      background: var(--loading-bg, #f7f3ec); color: var(--loading-ink, #86621a);
+      font: 700 1.05rem/1.4 Nunito, system-ui, sans-serif;
+      transition: opacity 200ms ease;
+    }
+    .loading.done { opacity: 0; pointer-events: none; }
+    .loading p { margin: 0; }
+    .loading-box { display: grid; grid-template-columns: repeat(3, 38px); gap: 6px; }
+    .loading-box span {
+      height: 38px; line-height: 38px; border-radius: 9px;
+      background: var(--loading-accent, #dcb560); color: var(--loading-bg, #f7f3ec); font-weight: 800;
+      animation: loading-cell 2s ease-in-out infinite both;
+    }
+    @keyframes loading-cell { 0%, 100% { opacity: 0.2; transform: scale(0.86); } 45%, 65% { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .loading-box span { animation-name: loading-fade; } }
+    @keyframes loading-fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    .loading-retry {
+      padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
+      background: var(--loading-ink, #86621a); color: var(--loading-bg, #f7f3ec); font: inherit;
+    }
+    .loading-retry[hidden] { display: none; }
+  </style>
   <title>Aki's Calm Sudoku</title>
   <meta name="description" content="A calm, ad-free Sudoku with four daily puzzles, achievements and friendly challenges. Works offline.">
   <!-- Link previews (WhatsApp, Messages, Facebook, X…): the title, line and picture shown under a shared link. -->
@@ -52,22 +97,37 @@
   <meta name="apple-mobile-web-app-title" content="Calm Sudoku">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="preload" href="fonts/nunito-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Loading screen: js/app.js takes it away once the game is ready to use. -->
+  <div class="loading" id="loading">
+    <div class="loading-box" aria-hidden="true"><span style="animation-delay:0s">5</span><span style="animation-delay:0.12s">3</span><span style="animation-delay:0.24s">8</span><span style="animation-delay:0.36s">1</span><span style="animation-delay:0.48s">9</span><span style="animation-delay:0.6s">6</span><span style="animation-delay:0.72s">7</span><span style="animation-delay:0.84s">2</span><span style="animation-delay:0.96s">4</span></div>
+    <p id="loading-text" role="status">Loading…</p>
+    <button class="loading-retry" id="loading-retry" type="button" hidden>Try again</button>
+  </div>
+  <script>
+    // If the game can't load, or takes unusually long, say so and offer another try.
+    (function () {
+      var box = document.getElementById('loading');
+      function say(text) {
+        if (box.classList.contains('done')) return;
+        document.getElementById('loading-text').textContent = text;
+        document.getElementById('loading-retry').hidden = false;
+      }
+      document.getElementById('loading-retry').addEventListener('click', function () { location.reload(); });
+      setTimeout(function () { say('This is taking longer than usual.'); }, 10000);
+      window.addEventListener('error', function (event) {
+        if (event.target === window || event.target.tagName === 'SCRIPT') say("Aki's Calm Sudoku couldn't load.");
+      }, true);
+    })();
+  </script>
+  <!-- Here rather than in the head, so waiting for it doesn't hold back the loading screen. -->
+  <link rel="stylesheet" href="css/style.css">
   <div class="app">
     <div class="screen home-screen" id="home-screen">
       <header class="home-header">
         <h1 class="home-title"><span class="home-title-by">Aki's</span> Calm Sudoku</h1>
         <span class="supporter-pill" id="home-supporter" hidden><img src="icons/supporter.svg" alt="" width="22" height="22">Supporter</span>
-        <div class="home-sound">
-          <button class="home-sound-toggle" id="home-music-switch" type="button" role="switch" aria-checked="false">
-            Music<span class="home-sound-state" id="home-music-state" aria-hidden="true">Off</span>
-          </button>
-          <button class="home-sound-toggle" id="home-sfx-switch" type="button" role="switch" aria-checked="false">
-            Sounds<span class="home-sound-state" id="home-sfx-state" aria-hidden="true">Off</span>
-          </button>
-        </div>
       </header>
 
       <section class="home-section" aria-labelledby="daily-heading">
